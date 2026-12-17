@@ -565,6 +565,17 @@ function importData(d){
   return n;
 }
 const importMsg=n=>`가져왔습니다: 정비 기록 ${n.logs}건, 점검 ${n.checks}건, 상담 ${n.consults}건`;
+/* #jkimport= 링크: 처음 열 때(boot)와, 이미 열린 탭에서 주소만 바뀔 때(hashchange) 모두 처리 */
+function tryImport(){
+  if(!location.hash.startsWith('#jkimport='))return false;
+  const raw=location.hash.slice(10);
+  history.replaceState(null,'',location.pathname+location.search+'#fix');
+  try{const n=importData(JSON.parse(b64d(decodeURIComponent(raw))));renderLog();renderPlanner();renderHome();
+    toast(n.logs+n.checks+n.consults?importMsg(n):'링크의 기록이 이미 모두 들어 있습니다.');setTimeout(()=>{const el=$('#logband');el&&el.scrollIntoView()},300)}
+  catch(e){toast('링크에 담긴 기록을 읽지 못했습니다. 링크가 중간에 잘리지 않았는지 확인해 주세요.')}
+  return true;
+}
+addEventListener('hashchange',()=>{if(loaded&&tryImport())route()});
 async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);toast(okMsg)}catch(e){$('#bk-in').value=t;$('#bk-in').select();toast('아래 칸의 글자를 직접 복사해 주세요.')}}
 $('#bk-copy').onclick=()=>copyText(JSON.stringify(exportData()),'전체 기록을 복사했습니다. 다른 판의 가져오기 칸에 붙여 넣으세요.');
 $('#bk-link').onclick=()=>copyText(PAGES_URL+'#jkimport='+b64e(JSON.stringify(exportData())),'GitHub 판으로 옮기는 링크를 복사했습니다. 옮길 기기에서 열어 주세요.');
@@ -634,10 +645,7 @@ async function boot(){
     LOG=lg||[];CHECKS=ck||[];CONS=cs||[];
   }catch(e){toast('저장된 기록을 불러오지 못했습니다. 새로 고침해 보세요.')}
   loaded=true;
-  if(location.hash.startsWith('#jkimport=')){
-    try{const n=importData(JSON.parse(b64d(location.hash.slice(10))));history.replaceState(null,'',location.pathname+location.search+'#fix');renderHome();toast(importMsg(n));setTimeout(()=>{const el=$('#logband');el&&el.scrollIntoView()},300)}
-    catch(e){history.replaceState(null,'',location.pathname+location.search+'#home');toast('링크에 담긴 기록을 읽지 못했습니다.')}
-  }
+  tryImport();
   route();renderLessons();
   if(window.claude&&window.claude.use){window.claude.use('sample').then(async s=>{sample=s;if(s){try{const l=await s.limits();sampleImg=!!(l&&l.images)}catch(e){}}if(location.hash==='#trouble')renderIntake()}).catch(()=>{})}
 }
