@@ -542,6 +542,35 @@ $('#logl').addEventListener('click',e=>{
 });
 onShow.fix=()=>{renderPlanner();renderCards();renderLog();if(!editing&&!$('#lg-date').value)resetLogForm()};
 
+/* ================= 기록 백업 · 옮기기 (claude.ai 판과 GitHub 판은 저장소가 달라서) ================= */
+const PAGES_URL='https://tracksketcha.github.io/jeep-wrangler-study/';
+const b64e=s=>{let t='';new TextEncoder().encode(s).forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>{const t=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(t,c=>c.charCodeAt(0)))};
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const exportData=()=>plain({app:'jk',v:1,at:Date.now(),profile:PROF,svc:SVC,progress:PROG,logs:LOG,checks:CHECKS,consults:CONS});
+function importData(d){
+  if(!isObj(d)||d.app!=='jk')throw new Error('format');
+  const n={logs:0,checks:0,consults:0};
+  const merge=(arr,cur,name)=>{if(!Array.isArray(arr))return cur;arr.forEach(x=>{if(!isObj(x)||typeof x.id!=='string')return;const r=plain(x),i=cur.findIndex(c=>c.id===r.id);
+    if(i<0){cur.push(r)}else if((r.at||0)>(cur[i].at||0)){cur[i]=r}else return;n[name]++;Store.put(name,r)});return cur};
+  LOG=merge(d.logs,LOG,'logs');CHECKS=merge(d.checks,CHECKS,'checks');CONS=merge(d.consults,CONS,'consults');
+  if(isObj(d.profile)){const p=d.profile;
+    if(typeof p.km==='number'&&(PROF.km==null||p.km>PROF.km)){PROF.km=p.km;PROF.kmAt=p.kmAt||PROF.kmAt}
+    if(!PROF.nick&&p.nick)PROF.nick=String(p.nick).slice(0,20);
+    if(!PROF.mods&&p.mods)PROF.mods=String(p.mods).slice(0,200);
+    if(isObj(p.use))Object.keys(PROF.use).forEach(k=>{if(p.use[k]===true)PROF.use[k]=true});
+    Store.setDoc('profile',PROF)}
+  if(isObj(d.svc)&&isObj(d.svc.items)){Object.entries(d.svc.items).forEach(([k,v])=>{if(isObj(v)&&!SVC.items[k])SVC.items[k]=plain(v)});Store.setDoc('svc',SVC)}
+  if(isObj(d.progress)){['lessons','quiz','review','trail'].forEach(k=>{if(isObj(d.progress[k]))PROG[k]={...d.progress[k],...PROG[k]}});Store.setDoc('progress',PROG)}
+  return n;
+}
+const importMsg=n=>`가져왔습니다: 정비 기록 ${n.logs}건, 점검 ${n.checks}건, 상담 ${n.consults}건`;
+async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);toast(okMsg)}catch(e){$('#bk-in').value=t;$('#bk-in').select();toast('아래 칸의 글자를 직접 복사해 주세요.')}}
+$('#bk-copy').onclick=()=>copyText(JSON.stringify(exportData()),'전체 기록을 복사했습니다. 다른 판의 가져오기 칸에 붙여 넣으세요.');
+$('#bk-link').onclick=()=>copyText(PAGES_URL+'#jkimport='+b64e(JSON.stringify(exportData())),'GitHub 판으로 옮기는 링크를 복사했습니다. 옮길 기기에서 열어 주세요.');
+$('#bk-imp').onclick=()=>{let d;try{d=JSON.parse($('#bk-in').value)}catch(e){toast('붙여 넣은 내용을 읽지 못했습니다.');return}
+  try{const n=importData(d);$('#bk-in').value='';renderLog();renderPlanner();renderHome();toast(importMsg(n))}catch(e){toast('이 앱의 백업 형식이 아닙니다.')}};
+
 /* ================= PRACTICE ================= */
 let QM='b',QS=null,mi=0;
 $('#qmode').innerHTML=[['b','초급: 부품과 용어'],['m','중급: 증상 진단'],['r','복습함']].map(([k,v])=>`<button class="chip" data-m="${k}">${v}</button>`).join('');
@@ -605,6 +634,10 @@ async function boot(){
     LOG=lg||[];CHECKS=ck||[];CONS=cs||[];
   }catch(e){toast('저장된 기록을 불러오지 못했습니다. 새로 고침해 보세요.')}
   loaded=true;
+  if(location.hash.startsWith('#jkimport=')){
+    try{const n=importData(JSON.parse(b64d(location.hash.slice(10))));history.replaceState(null,'',location.pathname+location.search+'#fix');renderHome();toast(importMsg(n));setTimeout(()=>{const el=$('#logband');el&&el.scrollIntoView()},300)}
+    catch(e){history.replaceState(null,'',location.pathname+location.search+'#home');toast('링크에 담긴 기록을 읽지 못했습니다.')}
+  }
   route();renderLessons();
   if(window.claude&&window.claude.use){window.claude.use('sample').then(async s=>{sample=s;if(s){try{const l=await s.limits();sampleImg=!!(l&&l.images)}catch(e){}}if(location.hash==='#trouble')renderIntake()}).catch(()=>{})}
 }

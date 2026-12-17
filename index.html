@@ -259,6 +259,12 @@
         <div class="w4 row"><button class="btn pri" type="submit" id="lg-save">기록 저장</button><button class="btn" type="button" id="lg-cancel" hidden>수정 취소</button></div>
       </form>
       <div class="logl" id="logl"></div>
+      <details class="more" style="margin-top:18px"><summary>기록 백업 · 옮기기 (claude.ai 판 ↔ GitHub 판, 기기 사이)</summary>
+        <p class="muted" style="margin-top:8px">claude.ai 판은 계정에, GitHub 판은 그 기기의 브라우저에 따로 저장합니다. 한쪽에서 "전체 기록 복사"를 누르고 다른 쪽 칸에 붙여 넣은 뒤 "가져오기"를 누르세요. 같은 기록은 더 최근에 고친 쪽으로 맞춰지고, 지워지는 기록은 없습니다.</p>
+        <div class="row"><button class="btn" id="bk-copy">전체 기록 복사</button><button class="btn" id="bk-link">GitHub 판으로 옮기는 링크 복사</button></div>
+        <textarea id="bk-in" aria-label="백업 붙여넣기" placeholder="여기에 복사한 기록을 붙여 넣으세요" style="margin-top:8px"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn pri" id="bk-imp">가져오기</button></div>
+      </details>
     </div>
   </div>
 </section>
