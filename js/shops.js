@@ -7,6 +7,7 @@ const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 const toast=m=>JK.toast?JK.toast(m):console.log(m);
 const KEY=(window.JK_CFG&&window.JK_CFG.vworldKey)||'';
 const API='https://api.vworld.kr';
+const PAGES='https://tracksketcha.github.io/jeep-wrangler-study/';
 
 const KINDS=[['official','지프 공식 서비스센터','#d9530a'],['jeep','지프 · 수입차 정비','#3a4628'],['tune','튜닝 · 오프로드','#7a4fb0'],['body','휠 · 도장 · 외관','#1f78b4'],['parts','부품 · 용품','#8a6d1e']];
 const KN=Object.fromEntries(KINDS.map(k=>[k[0],k]));
@@ -74,7 +75,7 @@ async function initMap(){
   $('#smsg').textContent='지도를 불러오는 중…';
   let ok=await tileOK();
   if(ok){try{await loadCSS('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js');L_=window.L}catch(e){ok=false}}
-  if(!ok||!L_){mode='plain';$('#smap').classList.add('plain');$('#smsg').textContent=KEY?'이 화면에서는 브이월드 지도를 쓸 수 없어 간단한 위치 그림으로 보여 드립니다. 진짜 지도는 GitHub Pages 판에서 열립니다.':'지도 키가 없는 판이라 간단한 위치 그림으로 보여 드립니다. 진짜 지도는 GitHub Pages 판에서 열립니다.';$$('.maponly').forEach(e=>e.hidden=true);drawPlain();renderList();return}
+  if(!ok||!L_){mode='plain';$('#smap').classList.add('plain');$('#smsg').innerHTML=`${KEY?'이 화면에서는 브이월드 지도를 쓸 수 없어':'이 판에서는 지도를 띄울 수 없어'} 간단한 위치 그림으로 보여 드립니다. <a href="${PAGES}#shops" target="_blank" rel="noopener" style="color:#ffb27a;font-weight:700">진짜 지도로 보기 (GitHub 판)</a>`;$$('.maponly').forEach(e=>e.hidden=true);drawPlain();renderList();return}
   mode='map';$('#smap').classList.remove('plain');$('#smsg').textContent='';$$('.maponly').forEach(e=>e.hidden=false);
   const att='<a href="https://www.vworld.kr" target="_blank" rel="noopener">브이월드</a>';
   layers.base=L_.tileLayer(`${API}/req/wmts/1.0.0/${KEY}/Base/{z}/{y}/{x}.png`,{minZoom:6,maxZoom:19,attribution:att});
