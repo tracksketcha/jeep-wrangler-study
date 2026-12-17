@@ -1,0 +1,5 @@
+# 인증키: 저장소에 올리지 않는다
+.env
+*.env
+# .env에서 만들어지는 파일 (로컬: tools/make-config.ps1, 배포: GitHub Actions)
+js/config.js

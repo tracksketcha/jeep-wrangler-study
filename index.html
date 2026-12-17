@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>랭글러 JK 정비 학습실</title>
+<meta name="claude:search" content="2015 지프 랭글러 JK 언리미티드 사하라 2.8 디젤 차주를 위한 정비 학습 · 코칭 앱. 돌려 볼 수 있는 3D 차량에서 부품의 작동을 보고, 레슨과 용어 사전으로 구조를 배우며, 셀프 점검 · 경고등 사전 · 누유 색 가이드로 이상을 찾고, 증상 문진과 사진으로 원인을 상담받고, 정비 카드 · 비용 범위 · 정비 기록장 · 퀴즈를 쓰고, 튜닝 탭에서 리프트 · 큰 타이어 · 범퍼 · 윈치 등을 3D 차에 입혀 보며 평균 가격을 비교하고, 정비소 찾기 탭에서 지프 서비스센터와 랭글러 정비 · 튜닝 업체를 지도와 목록으로 보며 직접 추가 · 편집한다. 올리브 그린 바탕에 주황 강조색.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>랭글러 JK 정비 학습실</h1>
+      <p id="carline">2015 랭글러 JK 언리미티드 사하라 2.8 CRD</p>
+    </div>
+    <span class="sync" id="sync">저장 위치 확인 중…</span>
+  </div>
+</header>
+<nav aria-label="메뉴" id="nav">
+  <a href="#home">내 차</a><a href="#learn">배우기</a><a href="#check">점검하기</a><a href="#fix">정비하기</a><a href="#tune">튜닝</a><a href="#trouble">문제가 생겼어요</a><a href="#shops">정비소 찾기</a><a href="#practice">연습</a>
+</nav>
+
+<!-- HOME -->
+<section class="view" data-view="home">
+  <div class="band olive">
+    <div class="wrap hgrid">
+      <div class="carcard">
+        <p class="muted" style="margin:0">내 차</p>
+        <h2 id="h-nick">내 JK</h2>
+        <p style="margin:0">2015 랭글러 JK 언리미티드 사하라 · 2.8 디젤 · 4도어</p>
+        <div class="kmrow">
+          <div><div class="kmbig" id="h-km">–</div><span class="muted">현재 주행거리 km</span></div>
+        </div>
+        <div class="kmrow">
+          <label class="f" for="h-kmin" style="color:var(--sand)">주행거리 고치기<input type="number" id="h-kmin" inputmode="numeric" min="0" step="100"></label>
+          <button class="btn pri" id="h-kmsave">저장</button>
+        </div>
+        <details class="more" style="border-color:#eadfc233"><summary>차 정보 · 운행 조건</summary>
+          <label class="f" for="h-nickin" style="color:var(--sand);margin-top:6px">차 별명<input type="text" id="h-nickin" maxlength="20" placeholder="예: 모래색 지프"></label>
+          <label class="f" for="h-mods" style="color:var(--sand);margin-top:8px">개조 · 특이사항<input type="text" id="h-mods" placeholder="예: 33인치 타이어, 2인치 리프트"></label>
+          <div class="row" style="margin-top:6px">
+            <label class="tg"><input type="checkbox" id="u-off">오프로드</label>
+            <label class="tg"><input type="checkbox" id="u-dust">흙먼지</label>
+            <label class="tg"><input type="checkbox" id="u-tow">견인 · 짐</label>
+            <label class="tg"><input type="checkbox" id="u-short">짧은 거리 위주</label>
+          </div>
+          <button class="btn pri sm" id="h-profsave" style="margin-top:6px">정보 저장</button>
+          <ul class="spec" id="h-spec"></ul>
+        </details>
+      </div>
+      <div class="todo">
+        <h3>지금 챙길 정비</h3>
+        <p class="muted" id="h-todo-sub" style="margin:2px 0 4px"></p>
+        <div id="h-todo"></div>
+        <button class="lnk" data-go="fix">정비 주기 전체 보기 →</button>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="quick">
+        <button data-go="trouble">이상한 증상이 있어요<small>질문에 답하면 원인을 좁혀 드려요</small></button>
+        <button class="q2" data-go="check" data-sub="lights">경고등이 켜졌어요<small>색과 모양으로 찾아보기</small></button>
+        <button class="q2" data-go="check" data-sub="self">이번 주 셀프 점검<small>10분, 10단계</small></button>
+        <button class="q2" data-go="check" data-sub="leak">차 밑에 뭔가 떨어졌어요<small>색 · 위치 · 냄새로 찾기</small></button>
+      </div>
+      <div class="tiles" style="margin-top:16px">
+        <div class="tile" id="h-check"></div>
+        <div class="tile" id="h-log"></div>
+        <div class="tile" id="h-learn"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARN -->
+<section class="view" data-view="learn">
+  <div class="band olive">
+    <div class="wrap">
+      <h2>차가 어떻게 움직이는지 배우기</h2>
+      <p class="lede">레슨을 고르면 3D 차가 해당 부위를 비추며 단계별로 설명합니다. 레슨 없이 부품을 직접 눌러 보며 둘러봐도 됩니다. 밑줄 친 단어를 누르면 뜻이 나옵니다.</p>
+      <div class="lessons" id="lessons"></div>
+      <div class="lplayer" id="lplayer" aria-live="polite"></div>
+      <div class="explorer">
+        <div>
+          <div class="chips" id="chips" role="group" aria-label="계통 필터"></div>
+          <div class="stage" id="stage" style="margin-top:8px">
+            <div class="lbls" id="lbls"></div>
+            <div class="tools">
+              <div id="views"><button class="tb" data-v="q">3/4</button><button class="tb" data-v="s">측면</button><button class="tb" data-v="f">정면</button><button class="tb" data-v="u">하부</button><button class="tb" data-v="t">위</button></div>
+              <div id="bodym"><button class="tb" data-b="x" aria-pressed="true">차체 투명</button><button class="tb" data-b="s">차체 보기</button><button class="tb" data-b="o">차체 숨김</button><button class="tb" id="nums" aria-pressed="true">번호</button></div>
+            </div>
+            <div class="hint" id="hint">드래그로 회전 · 부품을 눌러 선택</div>
+            <div class="zoom"><button class="tb" id="anim" aria-pressed="false" style="width:auto;padding:0 12px;font-size:14px">작동 보기</button><button class="tb" id="zin" aria-label="확대">+</button><button class="tb" id="zout" aria-label="축소">−</button></div>
+            <div class="nogl" id="nogl"><p>이 브라우저에서는 3D 화면을 띄울 수 없습니다. 아래 부품 목록으로 학습할 수 있습니다.</p></div>
+          </div>
+          <div class="plist" id="plist"></div>
+        </div>
+        <aside class="sheet" id="sheet" aria-live="polite"></aside>
+      </div>
+    </div>
+  </div>
+  <div class="band" id="lab">
+    <div class="wrap">
+      <h2>동력 흐름 실험실</h2>
+      <p class="lede">사하라의 섀시만 꺼낸 3D 모델입니다. 레버 위치와 노면 상황을 바꾸면 토크를 받는 샤프트와 바퀴가 주황색으로 돌고, 헛도는 바퀴는 빨간색으로 빠르게 돕니다. 사하라에는 로커가 없어 ESC의 브레이크 트랙션 컨트롤이 그 역할을 대신합니다.</p>
+      <div class="drv">
+        <div class="stage dstage" id="dstage">
+          <div class="lbls" id="dlbls"></div>
+          <div class="tools"><div></div><div><button class="tb" id="dreset">시점 초기화</button></div></div>
+          <div class="hint">드래그로 회전</div>
+          <div class="nogl" id="dnogl"><p>3D 화면을 띄울 수 없는 환경입니다. 오른쪽 결과 설명은 그대로 동작합니다.</p></div>
+        </div>
+        <div class="ctl">
+          <h4>트랜스퍼 케이스 레버</h4>
+          <div class="seg" id="mode"></div>
+          <h4>노면 상황</h4>
+          <div class="seg sm" id="scn"></div>
+          <h4>전자 장비</h4>
+          <label class="tg"><input type="checkbox" id="btc" checked>브레이크 트랙션 컨트롤 (ESC 켜짐)</label>
+          <div class="res">
+            <div class="big" id="verdict"></div>
+            <div class="wheels" id="wst"></div>
+            <ul class="msgs" id="msgs"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="ratio">
+        <label class="f">액슬 기어비<select id="ax"><option value="3.21">3.21</option><option value="3.73" selected>3.73 (순정 추정)</option><option value="4.10">4.10</option><option value="4.56">4.56</option></select></label>
+        <label class="f">타이어 지름<select id="tire"><option value="32" selected>32인치 (순정 255/70R18)</option><option value="33">33인치</option><option value="35">35인치</option></select></label>
+      </div>
+      <div class="fig3">
+        <div><strong id="r-all"></strong><span id="r-lbl"></span></div>
+        <div><strong id="r-tq"></strong><span>바퀴에 걸리는 토크 합 (엔진 460Nm, 손실 무시)</span></div>
+        <div><strong id="r-spd"></strong><span>엔진 1,000rpm일 때 차 속도</span></div>
+      </div>
+      <p class="legend" style="margin-top:8px">총 감속비 = 변속기 1단 3.59 × 트랜스퍼(4L일 때 2.72) × 액슬 기어비. 순정 액슬 기어비는 차량 라벨이나 정비소에서 확인하세요. 타이어를 키우면 같은 기어비에서 바퀴 힘이 줄어든 것과 같아 출발이 둔해집니다.</p>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <h2>용어 사전</h2>
+      <input type="text" id="gq" placeholder="찾을 단어 (예: 디퍼렌셜, DPF)" style="max-width:420px;margin-top:6px">
+      <div class="gloss" id="gloss"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECK -->
+<section class="view" data-view="check">
+  <div class="band">
+    <div class="wrap">
+      <h2>내 차 상태를 직접 확인하기</h2>
+      <p class="lede">정비소에 가기 전에 차주가 할 수 있는 확인입니다. 공구 없이 10분이면 됩니다.</p>
+      <div class="subnav"><button class="chip" data-sub="self">주간 셀프 점검</button><button class="chip" data-sub="lights">경고등 사전</button><button class="chip" data-sub="leak">누유 색 가이드</button><button class="chip" data-sub="trail">오프로드 점검표</button></div>
+    </div>
+  </div>
+  <div class="band alt" id="sub-self">
+    <div class="wrap">
+      <h3>주간 셀프 점검</h3>
+      <p class="muted" id="self-sub"></p>
+      <div class="selfc">
+        <div class="stepcard" id="selfcard"></div>
+        <div>
+          <ul class="steps" id="selfsteps"></ul>
+          <div class="pn"><button class="btn" id="self-reset">처음부터</button><button class="btn pri" id="self-save">점검 기록 저장</button></div>
+          <div id="self-hist" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band" id="sub-lights">
+    <div class="wrap">
+      <h3>경고등 사전</h3>
+      <p class="muted">빨간색은 바로 멈출 것, 노란색은 곧 점검, 초록색은 작동 중 표시입니다. 아이콘은 이해를 돕는 단순화된 그림이니, 실제 모양은 계기판과 오너스 매뉴얼로 확인하세요.</p>
+      <div class="chips" id="lfilt" style="margin-top:8px"></div>
+      <div class="lights" id="lights"></div>
+      <div class="ldet" id="ldet"></div>
+    </div>
+  </div>
+  <div class="band alt" id="sub-leak">
+    <div class="wrap">
+      <h3>누유 색 가이드</h3>
+      <p class="muted">바닥 얼룩을 흰 휴지에 묻혀 색과 냄새를 보고, 떨어진 위치를 고르세요.</p>
+      <div class="leak">
+        <div>
+          <h4 style="font-size:17px;margin:8px 0 6px">1. 색</h4>
+          <div class="sw" id="lk-col"></div>
+          <h4 style="font-size:17px;margin:14px 0 6px">2. 떨어진 위치 (위에서 본 차)</h4>
+          <div class="carmap" id="lk-loc"></div>
+          <h4 style="font-size:17px;margin:14px 0 6px">3. 냄새</h4>
+          <div class="chips" id="lk-sm"></div>
+        </div>
+        <div class="ans res2" id="lk-res"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band" id="sub-trail">
+    <div class="wrap">
+      <h3>오프로드 점검표</h3>
+      <div class="chk" id="chk"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TROUBLE -->
+<section class="view" data-view="trouble">
+  <div class="band olive">
+    <div class="wrap">
+      <h2>무엇이 이상한지 같이 좁혀 봐요</h2>
+      <p class="lede">어려운 말을 몰라도 됩니다. 질문에 버튼으로 답하고, 생각나는 대로 덧붙이고, 사진이 있으면 올려 주세요. 랭글러 JK의 구조와 다른 차주들에게 흔한 사례를 바탕으로 원인 후보와 다음 할 일을 알려 드립니다.</p>
+      <div class="cs">
+        <div class="ask" id="intake"></div>
+        <div class="ans" id="ans"><p class="muted">왼쪽 질문에 답하면 여기에 결과가 나옵니다.</p></div>
+      </div>
+      <div class="hist" id="hist" style="margin-top:16px;max-width:760px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FIX -->
+<section class="view" data-view="fix">
+  <div class="band">
+    <div class="wrap">
+      <h2>정비 주기</h2>
+      <p class="lede">주행거리와 운행 조건(내 차 화면)으로 계산합니다. 정비 기록을 남기면 자동으로 갱신되고, 아래 표에서 직접 고칠 수도 있습니다. 처음 보이는 값은 마지막 정비 기록이 없을 때의 가정입니다.</p>
+      <div class="sum" id="sum"></div>
+      <div class="scroll">
+        <table class="svt">
+          <thead><tr><th>항목</th><th>마지막 정비</th><th>사용률</th><th>상태</th><th></th></tr></thead>
+          <tbody id="svb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <h2>정비 카드</h2>
+      <p class="lede">왜 필요한지, 미루면 어떻게 되는지, 직접 해도 되는지, 정비소에서 뭐라고 말할지, 견적서에서 무엇을 볼지, 대략 얼마인지 한 장에 정리했습니다.</p>
+      <div class="cards" id="cards"></div>
+      <p class="legend" style="margin-top:10px" id="costnote"></p>
+    </div>
+  </div>
+  <div class="band" id="logband">
+    <div class="wrap">
+      <h2>정비 기록장</h2>
+      <p class="lede">정비소에 다녀오면 적어 두세요. 다음 정비 시기가 자동으로 갱신되고, 중고로 팔 때도 쓸모 있습니다.</p>
+      <form id="logf" class="logf">
+        <label class="f" for="lg-date">날짜<input type="date" id="lg-date" required></label>
+        <label class="f" for="lg-km">주행거리 km<input type="number" id="lg-km" inputmode="numeric" min="0" step="100" required></label>
+        <label class="f" for="lg-cost">비용 (원)<input type="number" id="lg-cost" inputmode="numeric" min="0" step="1000"></label>
+        <label class="f" for="lg-shop">정비소<input type="text" id="lg-shop" maxlength="40" list="shopnames"><datalist id="shopnames"></datalist></label>
+        <div class="w4"><span class="muted">한 작업 (여러 개 선택)</span><div class="itempick" id="lg-items"></div></div>
+        <label class="f w4" for="lg-memo">메모<input type="text" id="lg-memo" maxlength="200" placeholder="예: 앞 패드 교체, 디스크는 다음에"></label>
+        <div class="w4 row"><button class="btn pri" type="submit" id="lg-save">기록 저장</button><button class="btn" type="button" id="lg-cancel" hidden>수정 취소</button></div>
+      </form>
+      <div class="logl" id="logl"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TUNE -->
+<section class="view" data-view="tune">
+  <div class="band olive">
+    <div class="wrap">
+      <h2>튜닝 미리 보기</h2>
+      <p class="lede">JK 차주들이 많이 하는 튜닝을 골라 3D 차에 바로 입혀 보세요. 항목을 누르면 적용되고, 평균 비용과 승인 여부, 좋아지는 점과 감수할 점이 함께 나옵니다.</p>
+      <div class="tune">
+        <div>
+          <div class="stage tstage" id="tstage">
+            <div class="tools">
+              <div id="tviews"><button class="tb" data-v="q">3/4</button><button class="tb" data-v="s">측면</button><button class="tb" data-v="f">정면</button><button class="tb" data-v="r">뒤</button><button class="tb" data-v="t">위</button></div>
+              <div id="tbody"><button class="tb" data-b="x" aria-pressed="false">차체 투명</button><button class="tb" data-b="s" aria-pressed="true">차체 보기</button><button class="tb" data-b="o" aria-pressed="false">차체 숨김</button><button class="tb" id="tcmp" aria-pressed="false">순정과 비교</button></div>
+            </div>
+            <div class="thgt" id="thgt"></div>
+            <div class="hint">드래그로 360° 회전 · 두 손가락으로 확대</div>
+            <div class="zoom"><button class="tb" id="tzin" aria-label="확대">+</button><button class="tb" id="tzout" aria-label="축소">−</button></div>
+            <div class="nogl" id="tnogl"><p>이 브라우저에서는 3D 화면을 띄울 수 없습니다. 오른쪽 목록과 아래 가격표는 그대로 쓸 수 있습니다.</p></div>
+          </div>
+          <div class="tsum" id="tsum"></div>
+        </div>
+        <div class="tlist" id="tlist"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <h2>튜닝 평균 가격표</h2>
+      <p class="lede">부품값과 장착 공임을 더한 대략적인 금액입니다. 구조변경 대행비(보통 수십만 원)와 얼라인먼트 · 속도계 보정 같은 부대 작업은 업체마다 따로 받기도 합니다.</p>
+      <div class="scroll">
+        <table class="tpt">
+          <thead><tr><th>항목</th><th class="num">평균</th><th class="num">범위</th><th>승인</th><th></th></tr></thead>
+          <tbody id="tpb"></tbody>
+        </table>
+      </div>
+      <p class="legend" style="margin-top:10px">2026년 12월 기준 대략치. 국내 오프로드 용품점 표시가(예: JK용 윈치 범퍼 88만~230만 원, 뒤 범퍼 145만~250만 원)와 미국 판매가(2.5인치 쇼크 포함 리프트 약 1,900~2,500달러, 35인치 타이어+휠 5개 세트 약 2,000~3,700달러)에 운송 · 장착비를 더해 잡았습니다. 브랜드 · 환율 · 업체에 따라 크게 달라지니 견적은 두세 곳에서 받아 비교하세요. 길이 · 너비 · 높이, 동력전달장치, 등화장치 등을 바꾸는 튜닝은 한국교통안전공단의 튜닝 승인 후 작업해야 합니다. 3D는 이해를 돕는 단순화된 형상이며 특정 제품 모양이 아닙니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SHOPS -->
+<section class="view" data-view="shops">
+  <div class="band olive">
+    <div class="wrap">
+      <h2>정비소 찾기</h2>
+      <p class="lede">지프 공식 서비스센터와 랭글러를 다루는 정비 · 튜닝 업체를 지도에 모았습니다. 목록은 웹에서 찾은 초안이라 폐업하거나 이전한 곳이 있을 수 있어요. 다녀오거나 전화로 확인한 곳은 편집에서 "직접 확인함"으로 바꾸고, 아는 곳은 추가하세요.</p>
+      <div class="shops">
+        <div>
+          <div class="stage smap plain" id="smap">
+            <div id="smapgl"></div>
+            <div id="smapsvg"></div>
+            <div class="smtools">
+              <div class="row maponly" id="sbase" hidden><button class="tb" data-b="base" aria-pressed="true">일반 지도</button><button class="tb" data-b="sat" aria-pressed="false">위성</button></div>
+              <button class="tb maponly" id="s-me" hidden>내 위치에서 가까운 순</button>
+            </div>
+          </div>
+          <p class="muted" id="smsg" style="margin-top:8px"></p>
+          <form id="sedit" class="sedit" hidden>
+            <h3 id="s-etitle">정비소 추가</h3>
+            <div class="sgrid" id="sform-fields">
+              <label class="f" for="s-name">이름<input type="text" id="s-name" maxlength="80" required></label>
+              <label class="f" for="s-kind">분류<select id="s-kind"></select></label>
+              <label class="f w2" for="s-addr">주소<input type="text" id="s-addr" maxlength="200" placeholder="도로명 주소 (예: 서울특별시 성동구 왕십리로 130)"></label>
+              <div class="w2 row"><button type="button" class="btn sm maponly" id="s-geo" hidden>주소로 위치 찾기</button><button type="button" class="btn sm maponly" id="s-pick" hidden>지도에서 직접 찍기</button></div>
+              <p class="muted w2" id="s-pos" style="margin:0"></p>
+              <label class="f" for="s-tel">전화<input type="text" id="s-tel" maxlength="40" inputmode="tel"></label>
+              <label class="tg" style="align-self:end"><input type="checkbox" id="s-chk">직접 확인함 (방문 · 전화)</label>
+              <label class="f w2" for="s-note">메모<input type="text" id="s-note" maxlength="500" placeholder="예: 랭글러 하체 잘 봄, 예약 필수, 디젤 CRD 경험 많음"></label>
+            </div>
+            <div class="pn"><button type="button" class="btn" id="s-del" hidden>삭제</button><div class="row" style="margin-left:auto"><button type="button" class="btn" id="s-cancel">취소</button><button type="submit" class="btn pri">저장</button></div></div>
+          </form>
+        </div>
+        <div class="spanel">
+          <div class="row" style="justify-content:space-between"><input type="text" id="sq" placeholder="이름 · 지역으로 거르기 (예: 부산, 튜닝)" style="flex:1 1 200px"><button class="btn pri" id="s-add">정비소 추가</button></div>
+          <div class="chips" id="sfilt" style="margin-top:10px"></div>
+          <p class="muted" id="scount" style="margin:10px 0 6px"></p>
+          <div class="slist" id="slist"></div>
+          <button class="lnk" id="s-restore" hidden></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band maponly" hidden>
+    <div class="wrap">
+      <h2>브이월드에서 더 찾기</h2>
+      <p class="lede">국토교통부 브이월드의 장소 데이터에서 업체를 검색합니다. 마음에 드는 곳은 "목록에 추가"를 누르세요. 상호에 "지프"가 들어간 다른 업종도 섞여 나오니 분류를 보고 고르세요.</p>
+      <form id="vform" class="row" style="margin-top:8px"><input type="text" id="vq" value="지프 서비스" style="flex:1 1 240px;max-width:420px" aria-label="검색어"><button class="btn pri" type="submit">검색</button><label class="tg"><input type="checkbox" id="vin">지금 보이는 지도 안에서만</label></form>
+      <div class="vres" id="vres"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <details class="more"><summary>목록 옮기기 (휴대폰 ↔ PC, GitHub 판 ↔ claude.ai 판)</summary>
+        <p class="muted" style="margin-top:8px">두 판은 저장 위치가 달라 고친 내용이 자동으로 옮겨지지 않습니다. 한쪽에서 "목록 복사"를 누르고, 다른 쪽 칸에 붙여 넣은 뒤 "가져오기"를 누르세요. 같은 정비소는 더 최근에 고친 쪽으로 맞춰집니다.</p>
+        <textarea id="s-io" aria-label="목록 붙여넣기" placeholder="여기에 복사한 목록을 붙여 넣으세요"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="s-copy">목록 복사</button><button class="btn pri" id="s-imp">가져오기</button></div>
+      </details>
+      <p class="legend" style="margin-top:12px">초안은 2026년 12월에 뉴스 기사, 업체 게시물, 브이월드 장소 데이터로 모았습니다. 지프 공식 사이트의 서비스센터 목록은 자동으로 읽을 수 없어 빠진 지역(서초, 강서, 일산, 분당, 수원, 대구, 광주, 제주 등)이 있습니다. 정확한 공식 센터 위치는 지프 고객센터 080-365-2470에서 확인하세요. 지도 © 브이월드(국토교통부).</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="view" data-view="practice">
+  <div class="band">
+    <div class="wrap">
+      <h2>실력 확인</h2>
+      <p class="lede">초급은 부품 이름과 역할, 중급은 증상을 듣고 원인과 운행 판단을 맞히는 문제입니다. 틀린 문제는 복습함에 들어가 1일, 3일, 7일 뒤 다시 나옵니다.</p>
+      <div class="chips" id="qmode" style="margin-top:10px"></div>
+      <div class="dx">
+        <div class="card" id="qcard"></div>
+        <div>
+          <div class="score" id="qscore"></div>
+          <p class="legend" id="qstat"></p>
+          <div id="qside"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap"><p>학습용 자료입니다. 사양 · 주기 · 비용은 2015 랭글러 JK 언리미티드 사하라 2.8 CRD를 기준으로 한 대략치이며 실제와 다를 수 있습니다. 3D 모델은 구조 이해를 위한 단순화된 형상입니다. 상담 결과는 추정이며 실제 진단을 대신하지 않습니다. 조향 · 제동 · 연료 계통 이상은 무리하게 운행하지 말고 정비소에 맡기세요.</p></div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheetm"><button class="x" id="mx" aria-label="닫기">×</button><div id="mbody"></div></div></div>
+<div class="pop" id="pop" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data-parts.js"></script>
+<script src="js/data-care.js"></script>
+<script src="js/three-model.js"></script>
+<script src="js/tune.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/shops.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# main에 올릴 때마다 GitHub Pages로 배포한다.
+# 인증키는 저장소에 없고, Settings > Secrets and variables > Actions의 VWORLD_KEY에서 배포 때만 넣는다.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write js/config.js from secret
+        env:
+          VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
+        run: |
+          if [ -z "$VWORLD_KEY" ]; then echo "::warning::VWORLD_KEY secret is empty; the map will fall back to the simple view."; fi
+          if ! printf '%s' "$VWORLD_KEY" | grep -Eq '^[A-Za-z0-9-]*$'; then echo "::error::VWORLD_KEY has unexpected characters"; exit 1; fi
+          printf "window.JK_CFG={vworldKey:'%s'};\n" "$VWORLD_KEY" > js/config.js
+
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp -r index.html css js .nojekyll _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
