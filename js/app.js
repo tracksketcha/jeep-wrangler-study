@@ -535,6 +535,7 @@ function renderLog(){
   const l=LOG.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.at-a.at);
   const total=l.reduce((a,x)=>a+(x.cost||0),0);
   $('#logl').innerHTML=l.length?`<p class="muted">기록 ${l.length}건 · 합계 ${fmt(total)}원</p>`+l.map(x=>`<div class="loge"><div class="d">${esc(x.date)}<small>${x.km!=null?fmt(x.km)+' km':''}</small></div><div><b>${esc((x.items||[]).map(i=>i==='etc'?'기타 수리':(SV.find(s=>s.id===i)||{n:i}).n).join(', ')||'메모')}</b>${x.memo?`<br>${esc(x.memo)}`:''}<br><span class="muted">${[x.shop,x.cost!=null?fmt(x.cost)+'원':''].filter(Boolean).map(esc).join(' · ')}</span></div><div class="row"><button class="btn sm" data-ed="${x.id}">수정</button><button class="btn sm" data-del="${x.id}">삭제</button></div></div>`).join(''):'<p class="muted">아직 기록이 없습니다. 최근에 받은 정비부터 적어 보세요.</p>';
+  refreshOpenLink();
 }
 $('#logl').addEventListener('click',e=>{
   const ed=e.target.closest('[data-ed]');if(ed){const x=LOG.find(l=>l.id===ed.dataset.ed);if(!x)return;editing=x.id;LGI.clear();(x.items||[]).forEach(i=>LGI.add(i));$('#lg-date').value=x.date||'';$('#lg-km').value=x.km??'';$('#lg-cost').value=x.cost??'';$('#lg-shop').value=x.shop||'';$('#lg-memo').value=x.memo||'';$('#lg-cancel').hidden=false;$('#lg-save').textContent='수정 저장';renderLogItems();$('#logf').scrollIntoView({behavior:reduce?'auto':'smooth'});return}
@@ -568,9 +569,10 @@ const importMsg=n=>`가져왔습니다: 정비 기록 ${n.logs}건, 점검 ${n.c
 /* #jkimport= 링크: 처음 열 때(boot)와, 이미 열린 탭에서 주소만 바뀔 때(hashchange) 모두 처리 */
 function tryImport(){
   if(!location.hash.startsWith('#jkimport='))return false;
-  const raw=location.hash.slice(10);
+  let raw=location.hash.slice(10);try{raw=decodeURIComponent(raw)}catch(e){}
+  raw=raw.replace(/[^A-Za-z0-9_-]/g,'');/* 복사 중 끼어든 공백 · 줄바꿈 · 보이지 않는 문자 제거 */
   history.replaceState(null,'',location.pathname+location.search+'#fix');
-  try{const n=importData(JSON.parse(b64d(decodeURIComponent(raw))));renderLog();renderPlanner();renderHome();
+  try{const n=importData(JSON.parse(b64d(raw)));renderLog();renderPlanner();renderHome();
     toast(n.logs+n.checks+n.consults?importMsg(n):'링크의 기록이 이미 모두 들어 있습니다.');setTimeout(()=>{const el=$('#logband');el&&el.scrollIntoView()},300)}
   catch(e){toast('링크에 담긴 기록을 읽지 못했습니다. 링크가 중간에 잘리지 않았는지 확인해 주세요.')}
   return true;
@@ -578,6 +580,9 @@ function tryImport(){
 addEventListener('hashchange',()=>{if(loaded&&tryImport())route()});
 async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);toast(okMsg)}catch(e){$('#bk-in').value=t;$('#bk-in').select();toast('아래 칸의 글자를 직접 복사해 주세요.')}}
 $('#bk-copy').onclick=()=>copyText(JSON.stringify(exportData()),'전체 기록을 복사했습니다. 다른 판의 가져오기 칸에 붙여 넣으세요.');
+/* GitHub 판이 아닌 곳(claude.ai 판)에서는 기록을 담은 GitHub 링크 버튼을 보여 준다: 누르면 이 기기의 브라우저에서 바로 열림 */
+const onPages=location.hostname==='tracksketcha.github.io';
+function refreshOpenLink(){const a=$('#bk-open');if(!a)return;a.hidden=onPages;if(!onPages)a.href=PAGES_URL+'#jkimport='+b64e(JSON.stringify(exportData()))}
 $('#bk-link').onclick=()=>copyText(PAGES_URL+'#jkimport='+b64e(JSON.stringify(exportData())),'GitHub 판으로 옮기는 링크를 복사했습니다. 옮길 기기에서 열어 주세요.');
 $('#bk-imp').onclick=()=>{let d;try{d=JSON.parse($('#bk-in').value)}catch(e){toast('붙여 넣은 내용을 읽지 못했습니다.');return}
   try{const n=importData(d);$('#bk-in').value='';renderLog();renderPlanner();renderHome();toast(importMsg(n))}catch(e){toast('이 앱의 백업 형식이 아닙니다.')}};
